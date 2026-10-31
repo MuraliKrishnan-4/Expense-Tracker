@@ -16,7 +16,7 @@
 
     <link
         rel="stylesheet"
-        href="style.css"
+        href="style.css?v=20261026"
     >
 
 </head>
@@ -197,7 +197,7 @@
                     </strong>
 
                     <small>
-                        Income − Expense
+                        Income + Withdrawals − Expenses − Savings
                     </small>
 
                 </div>
@@ -254,6 +254,14 @@
 
             </div>
 
+            <div class="summary-card savings-card">
+                <div class="summary-icon">🏦</div>
+                <div class="summary-content">
+                    <span>Total Savings</span>
+                    <strong id="savings" class="savings-text">₹0.00</strong>
+                    <small>Money set aside</small>
+                </div>
+            </div>
 
         </section>
 
@@ -425,6 +433,14 @@
 
                             <option value="income">
                                 Income
+                            </option>
+
+                            <option value="savings">
+                                Savings Deposit
+                            </option>
+
+                            <option value="savings_withdrawal">
+                                Savings Withdrawal
                             </option>
 
                         </select>
@@ -824,6 +840,14 @@
                                 Income
                             </option>
 
+                            <option value="savings">
+                                Savings Deposit
+                            </option>
+
+                            <option value="savings_withdrawal">
+                                Savings Withdrawal
+                            </option>
+
                         </select>
 
                     </div>
@@ -1036,6 +1060,16 @@
                     </div>
 
 
+
+                    <div class="statement-summary-item">
+                        <span>Total Savings</span>
+                        <strong id="statementSavings" class="savings-text">₹0.00</strong>
+                    </div>
+
+                    <div class="statement-summary-item">
+                        <span>Savings Withdrawals</span>
+                        <strong id="statementWithdrawals" class="savings-text">₹0.00</strong>
+                    </div>
 
                     <div class="statement-summary-item">
 

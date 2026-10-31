@@ -1831,3 +1831,470 @@ body {
         font-size: 11px;
     }
 }
+
+
+/* ========================================
+   FINAL ANDROID DOWNLOAD CARD OVERRIDES
+   One consistent card on desktop and mobile
+======================================== */
+
+.app-download-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    width: 100%;
+    margin: 24px 0;
+    padding: 24px;
+    background: #fffaf5;
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.app-download-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+.app-download-logo {
+    display: block;
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    flex: 0 0 58px;
+    border-radius: 12px;
+}
+
+.app-download-info h2 {
+    margin: 0 0 6px;
+    color: #172554;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.app-download-info p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.app-download-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 15px 26px;
+    background: #510026;
+    color: #ffe600 !important;
+    border: 1px solid #7a1745;
+    border-radius: 50px;
+    box-shadow: 0 8px 18px rgba(81, 0, 38, 0.2);
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none !important;
+    text-align: center;
+    flex: 0 0 auto;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.app-download-button:hover,
+.app-download-button:focus-visible {
+    background: #650033;
+    color: #ffe600 !important;
+    transform: translateY(-1px);
+}
+
+.app-download-card > small {
+    flex-basis: 100%;
+    margin-top: -10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .app-download-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin: 14px 0 20px;
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .app-download-info {
+        width: 100%;
+        flex: 1 1 auto;
+        gap: 12px;
+    }
+
+    .app-download-logo {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 10px;
+    }
+
+    .app-download-info h2 {
+        font-size: 17px;
+        line-height: 1.3;
+    }
+
+    .app-download-info p {
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .app-download-button {
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 10px;
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        border-radius: 12px;
+        font-size: 16px;
+        gap: 7px;
+    }
+
+    .app-download-card > small {
+        margin-top: -2px;
+        font-size: 11px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .summary-card {
+        min-height: auto;
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .summary-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        font-size: 22px;
+    }
+
+    .summary-content span {
+        font-size: 13px;
+    }
+
+    .summary-content strong {
+        font-size: 24px;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-content small {
+        font-size: 11px;
+    }
+}
+
+/* =====================================================
+   MODERN BLUE–PURPLE GRADIENT THEME
+   Overrides presentation only; preserves existing IDs
+   and all JavaScript-driven behavior.
+   ===================================================== */
+:root {
+    --brand-blue: #4361ee;
+    --brand-purple: #7657e8;
+    --brand-deep: #263b75;
+    --surface: #ffffff;
+    --page-bg: #f4f6ff;
+    --text-main: #17233f;
+    --text-muted: #697793;
+    --border-soft: #e4e8f5;
+    --shadow-soft: 0 12px 32px rgba(43, 56, 120, .09);
+}
+
+body {
+    color: var(--text-main);
+    background:
+        radial-gradient(ellipse at 4% 0%, rgba(108, 92, 231, .12), transparent 32%),
+        radial-gradient(ellipse at 96% 12%, rgba(67, 97, 238, .10), transparent 28%),
+        var(--page-bg);
+}
+
+.main-header {
+    background: linear-gradient(110deg, #ffffff 0%, #f8f7ff 55%, #f0f4ff 100%);
+    border-bottom: 1px solid rgba(118, 87, 232, .15);
+    box-shadow: 0 5px 24px rgba(49, 57, 120, .07);
+}
+
+.brand-logo {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 14px rgba(67, 97, 238, .16);
+}
+
+.brand-text h1 {
+    background: linear-gradient(100deg, #304fcb, #7951dc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.profile-btn {
+    background: linear-gradient(135deg, #4361ee, #7956e8);
+    box-shadow: 0 6px 14px rgba(91, 79, 218, .25);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.profile-btn:hover {
+    background: linear-gradient(135deg, #3654dc, #6845d6);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(91, 79, 218, .3);
+}
+
+.profile-menu,
+.card,
+.summary-card {
+    border: 1px solid rgba(222, 227, 246, .9);
+    box-shadow: var(--shadow-soft);
+}
+
+.profile-menu { border-radius: 18px; }
+.card {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .96);
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 15px 36px rgba(43, 56, 120, .12); }
+
+.summary-grid { gap: 18px; }
+.summary-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 22px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(43, 56, 120, .13);
+}
+.summary-card::after {
+    content: "";
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    right: -38px;
+    top: -42px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .045;
+    pointer-events: none;
+}
+.balance-card { border-top: 4px solid #6475f2; color: #5367e8; }
+.income-card { border-top: 4px solid #16b889; color: #0b9f75; }
+.expense-card { border-top: 4px solid #ff6b81; color: #e94c6b; }
+.summary-icon {
+    border-radius: 14px;
+    background: linear-gradient(135deg, #eef0ff, #e7eaff);
+    color: #5367e8;
+}
+.income-card .summary-icon { background: linear-gradient(135deg, #ddfbf0, #c9f5e5); }
+.expense-card .summary-icon { background: linear-gradient(135deg, #fff0f2, #ffe0e7); }
+.summary-content span { color: var(--text-muted); font-weight: 600; }
+.summary-content strong { color: var(--text-main); letter-spacing: -.5px; }
+.income-text { color: #0b9f75 !important; }
+.expense-text { color: #e94c6b !important; }
+
+.section-heading h2,
+.transactions-title h2,
+.chart-header h2,
+.statement-result h3 {
+    color: #263b75;
+    letter-spacing: -.35px;
+}
+.section-subtitle { color: var(--text-muted); }
+
+.form-group input,
+.form-group select,
+#editTransactionForm input,
+#editTransactionForm select,
+.search-box,
+.statement-controls select,
+.statement-controls input {
+    border-color: #d9def0;
+    border-radius: 10px;
+    background-color: #fcfcff;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.form-group input:focus,
+.form-group select:focus,
+#editTransactionForm input:focus,
+#editTransactionForm select:focus,
+.search-box:focus-within {
+    border-color: #7961ed;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(118, 87, 232, .12);
+}
+
+.add-btn,
+.save-edit-btn {
+    background: linear-gradient(100deg, #4361ee, #7956e8);
+    border-radius: 11px;
+    box-shadow: 0 7px 16px rgba(83, 82, 221, .18);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.add-btn:hover,
+.save-edit-btn:hover {
+    background: linear-gradient(100deg, #3654dc, #6845d6);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(83, 82, 221, .24);
+}
+.refresh-btn {
+    background: linear-gradient(110deg, #344c9c, #6555cf);
+    border-radius: 10px;
+}
+.refresh-btn:hover { background: linear-gradient(110deg, #293f87, #5544bc); }
+
+.table-wrap {
+    border: 1px solid #e7eaf5;
+    border-radius: 13px;
+    background: #fff;
+}
+table { border-collapse: separate; border-spacing: 0; }
+thead { background: linear-gradient(100deg, #f1f3ff, #f7f5ff); }
+th { color: #52618b; border-bottom-color: #e1e5f5; }
+td { border-bottom-color: #edf0f8; }
+tbody tr:hover { background: #f7f8ff; }
+.badge.income { background: #dff9ef; color: #07845f; }
+.badge.expense { background: #ffe8ed; color: #d93659; }
+.edit-btn { border-color: #d7dcf4; background: #f4f5ff; color: #4a4cc0; }
+.edit-btn:hover { background: #e9eaff; border-color: #aeb5f5; }
+.delete-btn { background: #fff0f2; color: #d93659; }
+.delete-btn:hover { background: #ffe0e6; }
+
+.chart-card { background: linear-gradient(145deg, #fff 0%, #fbfaff 100%); }
+.chart-legend-text { color: #34436c; }
+.chart-legend-color { box-shadow: 0 2px 5px rgba(25, 35, 75, .12); }
+
+.statement-summary-item {
+    border-color: #e2e5f7;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff, #f8f8ff);
+}
+.statement-summary-item:nth-child(1) { border-top: 3px solid #14b889; }
+.statement-summary-item:nth-child(2) { border-top: 3px solid #ff6b81; }
+.statement-summary-item:nth-child(3) { border-top: 3px solid #6d63eb; }
+.download-btn {
+    border-color: #c9cafa;
+    background: #f0efff;
+    color: #5848c6;
+    border-radius: 10px;
+}
+.download-btn:hover { background: #e5e3ff; }
+
+.app-download-card {
+    background: linear-gradient(115deg, #ffffff 0%, #f4f3ff 52%, #eef4ff 100%);
+    border: 1px solid #dcdfff;
+    box-shadow: 0 12px 28px rgba(83, 82, 221, .10);
+}
+.app-download-info h2 {
+    background: linear-gradient(100deg, #304fcb, #7951dc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.app-download-button {
+    background: linear-gradient(105deg, #4361ee, #7956e8) !important;
+    color: #fff !important;
+    border: 0;
+    border-radius: 13px;
+    box-shadow: 0 8px 18px rgba(83, 82, 221, .24);
+}
+.app-download-button:hover {
+    background: linear-gradient(105deg, #3654dc, #6845d6) !important;
+    color: #fff !important;
+}
+
+.edit-modal { backdrop-filter: blur(5px); }
+.edit-modal-content {
+    border: 1px solid #e3e5f8;
+    border-radius: 20px;
+    box-shadow: 0 25px 75px rgba(28, 35, 90, .28);
+}
+.edit-close-btn { background: #f0efff; color: #5848c6; }
+.edit-close-btn:hover { background: #e4e1ff; }
+.cancel-edit-btn { border-color: #d9def0; border-radius: 10px; }
+
+@media (max-width: 900px) {
+    .summary-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+    .main-header { background: linear-gradient(110deg, #fff, #f4f3ff); }
+    .container { width: 94%; margin-top: 18px; }
+    .card { padding: 18px; border-radius: 16px; }
+    .summary-card { padding: 16px; }
+    .app-download-card { border-radius: 16px; }
+    .app-download-button { border-radius: 11px; }
+}
+/* Dark header theme */
+header,
+.app-header,
+.top-header {
+    background: linear-gradient(135deg, #111827, #1e293b) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #334155 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+}
+
+/* Header title and subtitle */
+header h1,
+.app-header h1,
+.top-header h1,
+header p,
+.app-header p,
+.top-header p {
+    color: #ffffff !important;
+}
+
+/* Header links and icons */
+header a,
+.app-header a,
+.top-header a {
+    color: #ffffff !important;
+}
+/* Keep profile dropdown content visible */
+.profile-dropdown,
+.profile-menu,
+#profileDropdown {
+    color: #111827;
+    background: #ffffff;
+}
+
+.profile-dropdown h3,
+.profile-dropdown h4,
+.profile-menu h3,
+.profile-menu h4 {
+    color: #111827;
+}
+
+/* Do not hide profile details */
+.profile-dropdown p,
+.profile-dropdown span,
+.profile-menu p,
+.profile-menu span {
+    color: #334155;
+}
+/* Savings transaction styling:  */
+.savings-card { border-top: 3px solid #6366f1; }
+.savings-text { color: #6366f1 !important; }
+.badge.savings { color: #4338ca; background: #e0e7ff; }
+
+/* Savings withdrawal transaction styling */
+.badge.savings-withdrawal { color: #4338ca; background: #e0e7ff; }

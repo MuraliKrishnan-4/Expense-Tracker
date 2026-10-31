@@ -206,6 +206,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const expenseEl =
         document.getElementById("expense");
 
+    const savingsEl =
+        document.getElementById("savings");
+
     const savingMessage =
         document.getElementById("savingMessage");
 
@@ -869,93 +872,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     // =========================================================
 
     function updateSummary(items) {
+        let totalIncome = 0;
+        let totalExpense = 0;
+        let totalSavingsDeposits = 0;
+        let totalSavingsWithdrawals = 0;
 
-        let totalIncome =
-            0;
+        items.forEach(transaction => {
+            const value = Number(transaction.amount) || 0;
+            const transactionType = String(transaction.type || "").toLowerCase();
 
-        let totalExpense =
-            0;
+            if (transactionType === "income") totalIncome += value;
+            else if (transactionType === "savings" || transactionType === "saving") totalSavingsDeposits += value;
+            else if (transactionType === "savings_withdrawal" || transactionType === "withdrawal") totalSavingsWithdrawals += value;
+            else if (transactionType === "expense") totalExpense += value;
+        });
 
-        items.forEach(
-            transaction => {
+        const netSavings = totalSavingsDeposits - totalSavingsWithdrawals;
+        const currentBalance = totalIncome + totalSavingsWithdrawals - totalExpense - totalSavingsDeposits;
 
-                const value =
-                    Number(
-                        transaction.amount
-                    ) || 0;
-
-                const transactionType =
-                    String(
-                        transaction.type || ""
-                    ).toLowerCase();
-
-                if (
-                    transactionType === "income"
-                ) {
-
-                    totalIncome += value;
-
-                } else {
-
-                    totalExpense += value;
-
-                }
-
-            }
-        );
-
-        const currentBalance =
-            totalIncome -
-            totalExpense;
-
-        if (balanceEl) {
-
-            balanceEl.textContent =
-                currency(currentBalance);
-
-        }
-
-        if (incomeEl) {
-
-            incomeEl.textContent =
-                currency(totalIncome);
-
-        }
-
-        if (expenseEl) {
-
-            expenseEl.textContent =
-                currency(totalExpense);
-
-        }
+        if (balanceEl) balanceEl.textContent = currency(currentBalance);
+        if (incomeEl) incomeEl.textContent = currency(totalIncome);
+        if (expenseEl) expenseEl.textContent = currency(totalExpense);
+        if (savingsEl) savingsEl.textContent = currency(netSavings);
 
         if (savingMessage) {
-
             if (currentBalance > 0) {
-
-                savingMessage.textContent =
-                    `You are saving money in ${formatMonthName(
-                        selectedMonth
-                    )}.`;
-
+                savingMessage.textContent = `You have ${currency(currentBalance)} available after expenses and savings in ${formatMonthName(selectedMonth)}.`;
             } else if (currentBalance < 0) {
-
-                savingMessage.textContent =
-                    `Your expenses are higher than your income in ${formatMonthName(
-                        selectedMonth
-                    )}.`;
-
+                savingMessage.textContent = `Your expenses and savings exceed your income in ${formatMonthName(selectedMonth)}.`;
             } else {
-
-                savingMessage.textContent =
-                    `Your balance is zero in ${formatMonthName(
-                        selectedMonth
-                    )}.`;
-
+                savingMessage.textContent = `Your available balance is zero in ${formatMonthName(selectedMonth)}.`;
             }
-
         }
-
     }
 
     // =========================================================
@@ -1447,11 +1395,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                         "tr"
                     );
 
-                const isIncome =
-                    String(
-                        transaction.type || ""
-                    ).toLowerCase() ===
-                    "income";
+                const transactionType = String(transaction.type || "expense").toLowerCase();
+                const isIncome = transactionType === "income";
+                const isSavings = transactionType === "savings" || transactionType === "saving";
+                const isSavingsWithdrawal = transactionType === "savings_withdrawal" || transactionType === "withdrawal";
+                const typeLabel = isIncome ? "Income" : (isSavings ? "Savings Deposit" : (isSavingsWithdrawal ? "Savings Withdrawal" : "Expense"));
+                const typeClass = isIncome ? "income" : (isSavings || isSavingsWithdrawal ? "savings" : "expense");
+                const amountClass = isIncome ? "income-text" : (isSavings || isSavingsWithdrawal ? "savings-text" : "expense-text");
+                const amountPrefix = isIncome ? "+" : (isSavings ? "−" : (isSavingsWithdrawal ? "↙ +" : "−"));
 
                 const value =
                     Number(
@@ -1490,18 +1441,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td>
 
                         <span
-                            class="badge ${
-                                isIncome
-                                    ? "income"
-                                    : "expense"
-                            }"
+                            class="badge ${typeClass}"
                         >
-
-                            ${
-                                isIncome
-                                    ? "Income"
-                                    : "Expense"
-                            }
+                            ${typeLabel}
 
                         </span>
 
@@ -1514,20 +1456,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                     </td>
 
                     <td
-                        class="${
-                            isIncome
-                                ? "income-text"
-                                : "expense-text"
-                        }"
+                        class="${amountClass}"
                     >
-
-                        ${
-                            isIncome
-                                ? "+"
-                                : "-"
-                        }${currency(
-                            value
-                        )}
+                        ${amountPrefix}${currency(value)}
 
                     </td>
 
@@ -2533,43 +2464,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             currentStatementTitle =
                 title;
 
-            let statementIncomeValue =
-                0;
+            let statementIncomeValue = 0;
+            let statementExpenseValue = 0;
+            let statementSavingsDeposits = 0;
+            let statementSavingsWithdrawals = 0;
 
-            let statementExpenseValue =
-                0;
+            currentStatementTransactions.forEach(transaction => {
+                const value = Number(transaction.amount) || 0;
+                const transactionType = String(transaction.type || "expense").toLowerCase();
+                if (transactionType === "income") statementIncomeValue += value;
+                else if (transactionType === "savings" || transactionType === "saving") statementSavingsDeposits += value;
+                else if (transactionType === "savings_withdrawal" || transactionType === "withdrawal") statementSavingsWithdrawals += value;
+                else if (transactionType === "expense") statementExpenseValue += value;
+            });
 
-            currentStatementTransactions.forEach(
-                transaction => {
-
-                    const value =
-                        Number(
-                            transaction.amount
-                        ) || 0;
-
-                    if (
-                        String(
-                            transaction.type || ""
-                        ).toLowerCase() ===
-                        "income"
-                    ) {
-
-                        statementIncomeValue +=
-                            value;
-
-                    } else {
-
-                        statementExpenseValue +=
-                            value;
-
-                    }
-
-                }
-            );
-
-            const statementBalanceValue =
-                statementIncomeValue -
-                statementExpenseValue;
+            const statementSavingsValue = statementSavingsDeposits - statementSavingsWithdrawals;
+            const statementBalanceValue = statementIncomeValue + statementSavingsWithdrawals - statementExpenseValue - statementSavingsDeposits;
+            const statementSavingsEl = document.getElementById("statementSavings");
+            const statementWithdrawalsEl = document.getElementById("statementWithdrawals");
+            if (statementSavingsEl) statementSavingsEl.textContent = currency(statementSavingsValue);
+            if (statementWithdrawalsEl) statementWithdrawalsEl.textContent = currency(statementSavingsWithdrawals);
 
             if (statementTitle) {
 
@@ -2636,11 +2550,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                                     "tr"
                                 );
 
-                            const isIncome =
-                                String(
-                                    transaction.type || ""
-                                ).toLowerCase() ===
-                                "income";
+                            const transactionType = String(transaction.type || "expense").toLowerCase();
+                            const isIncome = transactionType === "income";
+                            const isSavings = transactionType === "savings" || transactionType === "saving";
+                            const isSavingsWithdrawal = transactionType === "savings_withdrawal" || transactionType === "withdrawal";
+                            const typeLabel = isIncome ? "Income" : (isSavings ? "Savings Deposit" : (isSavingsWithdrawal ? "Savings Withdrawal" : "Expense"));
+                            const typeClass = isIncome ? "income" : (isSavings || isSavingsWithdrawal ? "savings" : "expense");
+                            const amountClass = isIncome ? "income-text" : (isSavings || isSavingsWithdrawal ? "savings-text" : "expense-text");
+                            const amountPrefix = isIncome ? "+" : (isSavings ? "−" : (isSavingsWithdrawal ? "↙ +" : "−"));
 
                             // IMPORTANT:
                             // Statement also displays
@@ -2675,38 +2592,18 @@ document.addEventListener("DOMContentLoaded", async () => {
                                 <td>
 
                                     <span
-                                        class="badge ${
-                                            isIncome
-                                                ? "income"
-                                                : "expense"
-                                        }"
+                                        class="badge ${typeClass}"
                                     >
-
-                                        ${
-                                            isIncome
-                                                ? "Income"
-                                                : "Expense"
-                                        }
+                                        ${typeLabel}
 
                                     </span>
 
                                 </td>
 
                                 <td
-                                    class="${
-                                        isIncome
-                                            ? "income-text"
-                                            : "expense-text"
-                                    }"
+                                    class="${amountClass}"
                                 >
-
-                                    ${
-                                        isIncome
-                                            ? "+"
-                                            : "-"
-                                    }${currency(
-                                        transaction.amount
-                                    )}
+                                    ${amountPrefix}${currency(transaction.amount)}
 
                                 </td>
 
@@ -2785,84 +2682,118 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
- 
-function downloadStatement() {
-    if (!Array.isArray(currentStatementTransactions) || currentStatementTransactions.length === 0) {
-        alert("There are no transactions to download.");
-        return;
-    }
+    function downloadStatement() {
 
-    const csvEscape = value => {
-        const text = String(value ?? "");
-        return '"' + text.replace(/"/g, '""') + '"';
-    };
+        if (
+            !currentStatementTransactions.length
+        ) {
 
-    const rows = [
-        ["Date", "Description", "Category", "Type", "Amount"]
-    ];
+            alert(
+                "There are no transactions to download."
+            );
 
-    currentStatementTransactions.forEach(transaction => {
-        const transactionType =
-            String(transaction.type || "").toLowerCase() === "income"
-                ? "Income"
-                : "Expense";
+            return;
 
-        rows.push([
-            transaction.date || "",
-            transaction.description || "",
-            getTransactionCategory(transaction),
-            transactionType,
-            (Number(transaction.amount) || 0).toFixed(2)
-        ]);
-    });
-
-    const csv = "\uFEFF" + rows
-        .map(row => row.map(csvEscape).join(","))
-        .join("\r\n");
-
-    const safeTitle = String(currentStatementTitle || "Statement")
-        .replace(/[<>:"/\\|?*\x00-\x1F]/g, "")
-        .trim()
-        .replace(/\s+/g, "_") || "Statement";
-    const fileName = safeTitle + ".csv";
-
-    // Android WebView: a native bridge is required to save Blob/CSV data.
-    const isAndroidWebView = /; wv\)|Android.*Version\//i.test(navigator.userAgent || "");
-    if (window.AndroidDownload && typeof window.AndroidDownload.saveFile === "function") {
-        try {
-            const encodedCSV = btoa(unescape(encodeURIComponent(csv)));
-            window.AndroidDownload.saveFile(encodedCSV, fileName, "text/csv");
-        } catch (error) {
-            console.error("Statement download failed:", error);
-            alert("Could not save the statement. Please try again.");
         }
-        return;
-    }
 
-    if (isAndroidWebView) {
-        console.error("AndroidDownload bridge is not registered in MainActivity.kt.");
-        alert("Download is not connected in the Android app. Please add the AndroidDownload bridge in MainActivity.kt.");
-        return;
-    }
+        let csv =
+            "Date,Description,Category,Type,Amount\n";
 
-    // Normal website browser download.
-    try {
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = fileName;
-        link.style.display = "none";
-        document.body.appendChild(link);
+        currentStatementTransactions.forEach(
+            transaction => {
+
+                const descriptionValue =
+                    String(
+                        transaction.description ||
+                        ""
+                    ).replaceAll(
+                        '"',
+                        '""'
+                    );
+
+                // IMPORTANT:
+                // CSV keeps actual database category.
+                const categoryValue =
+                    String(
+                        getTransactionCategory(
+                            transaction
+                        )
+                    ).replaceAll(
+                        '"',
+                        '""'
+                    );
+
+                const rawType = String(transaction.type || "expense").toLowerCase();
+                const transactionType = rawType === "income"
+                    ? "Income"
+                    : (rawType === "savings" || rawType === "saving"
+                        ? "Savings Deposit"
+                        : (rawType === "savings_withdrawal" || rawType === "withdrawal"
+                            ? "Savings Withdrawal"
+                            : "Expense"));
+
+                const amountValue =
+                    Number(
+                        transaction.amount
+                    ) || 0;
+
+                csv +=
+                    `"${transaction.date}",` +
+                    `"${descriptionValue}",` +
+                    `"${categoryValue}",` +
+                    `"${transactionType}",` +
+                    `"${amountValue.toFixed(
+                        2
+                    )}"\n`;
+
+            }
+        );
+
+        const blob =
+            new Blob(
+                [csv],
+                {
+                    type:
+                        "text/csv;charset=utf-8;"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+        const link =
+            document.createElement("a");
+
+        link.href =
+            url;
+
+        link.download =
+            (
+                currentStatementTitle ||
+                "Statement"
+            )
+                .replaceAll(" ", "_")
+                .replaceAll("(", "")
+                .replaceAll(")", "") +
+            ".csv";
+
+        document.body.appendChild(
+            link
+        );
+
         link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (error) {
-        console.error("Statement download failed:", error);
-        alert("Could not download the statement.");
-    }
-}
 
+        document.body.removeChild(
+            link
+        );
+
+        URL.revokeObjectURL(
+            url
+        );
+
+    }
 
     // =========================================================
     // REFRESH
