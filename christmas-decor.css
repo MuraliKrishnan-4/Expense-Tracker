@@ -1,0 +1,34 @@
+/* Additive Christmas decorations only. Namespaced to avoid changing app styles. */
+.ct-garland { position:fixed; z-index:2000; top:0; left:0; right:0; height:19px; pointer-events:none; }
+.ct-garland::before { content:""; position:absolute; left:0; right:0; top:-8px; height:18px; border-bottom:1px solid #30523d; border-radius:0 0 50% 50%; opacity:.75; }
+.ct-bulb { position:absolute; top:6px; width:9px; height:12px; border-radius:48% 48% 55% 55%; background:#f5d36a; box-shadow:0 0 10px 2px #f5d36a8a; animation:ct-twinkle 1.8s ease-in-out infinite alternate; }
+.ct-bulb::before { content:""; position:absolute; top:-4px; left:3px; width:3px; height:4px; background:#345540; }
+.ct-bulb:nth-child(4n+2) { background:#e66b5e; box-shadow:0 0 10px 2px #e66b5e7a; animation-delay:.35s; }
+.ct-bulb:nth-child(4n+3) { background:#79bd8d; box-shadow:0 0 10px 2px #79bd8d7a; animation-delay:.7s; }
+.ct-bulb:nth-child(4n) { background:#fff2bd; box-shadow:0 0 10px 2px #fff2bd7a; animation-delay:1s; }
+@keyframes ct-twinkle { from { opacity:.65; filter:brightness(.9); } to { opacity:1; filter:brightness(1.3); } }
+.ct-snow { position:fixed; z-index:1999; inset:0; overflow:hidden; pointer-events:none; }
+.ct-flake { position:absolute; top:-18px; color:#b8d8c7; opacity:.7; font-size:10px; text-shadow:0 0 5px #fff; animation:ct-fall linear infinite; }
+@keyframes ct-fall { to { transform:translate3d(20px,105vh,0) rotate(180deg); opacity:.12; } }
+.ct-decor-strip { width:min(90%,1240px); height:102px; margin:18px auto 8px; border-radius:17px; border:1px solid #ddc881; position:relative; overflow:hidden; pointer-events:none; background:radial-gradient(circle at 9% 20%,#ffffff40 0 2px,transparent 3px),radial-gradient(circle at 41% 71%,#ffffff35 0 2px,transparent 3px),radial-gradient(circle at 64% 25%,#ffffff36 0 2px,transparent 3px),linear-gradient(115deg,#154b38,#23754a 58%,#a43e43); box-shadow:0 8px 22px #163b2918; }
+.ct-countdown { position:absolute; z-index:2; left:4%; top:50%; transform:translateY(-50%); display:grid; gap:6px; color:#fff8df; font-family:Arial,Helvetica,sans-serif; }
+.ct-countdown-title { font-size:12px; font-weight:700; letter-spacing:.04em; text-shadow:0 1px 5px #143d2f; }
+.ct-countdown-units { display:flex; gap:5px; }
+.ct-countdown-units>span { min-width:43px; display:grid; justify-items:center; gap:1px; padding:4px 5px 3px; border:1px solid #fff6; border-radius:7px; background:#093a2c55; box-shadow:inset 0 1px 0 #ffffff1c; }
+.ct-countdown-units b { font-size:18px; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+.ct-countdown-units small { font-size:8px; line-height:1.1; text-transform:uppercase; letter-spacing:.06em; color:#f8e9bd; }
+.ct-spark { position:absolute; color:#f4d67d; font-size:20px; text-shadow:0 0 13px #ffe8a4; animation:ct-glow 2.2s ease-in-out infinite alternate; }
+.ct-spark:nth-child(1) { left:8%; top:15px; }.ct-spark:nth-child(2) { left:36%; bottom:13px; font-size:13px; animation-delay:.5s; }.ct-spark:nth-child(3) { right:31%; top:17px; font-size:15px; animation-delay:.9s; }
+@keyframes ct-glow { to { opacity:.55; transform:scale(1.2) rotate(12deg); } }
+.ct-gift { position:absolute; bottom:10px; width:52px; height:43px; border-radius:4px; background:#bd4548; box-shadow:0 5px 12px #112b2140; }
+.ct-gift::before { content:""; position:absolute; left:-3px; right:-3px; top:-7px; height:9px; border-radius:3px; background:inherit; filter:brightness(1.2); }
+.ct-gift::after { content:""; position:absolute; left:50%; top:0; bottom:0; width:8px; transform:translateX(-50%); background:#f3d477; }
+.ct-bow { position:absolute; z-index:1; left:50%; top:-16px; width:22px; height:12px; transform:translateX(-50%); }
+.ct-bow::before,.ct-bow::after { content:""; position:absolute; top:0; width:11px; height:8px; border:2px solid #f3d477; border-radius:10px 10px 2px 10px; }
+.ct-bow::before { left:0; transform:rotate(25deg); }.ct-bow::after { right:0; transform:scaleX(-1) rotate(25deg); }
+.ct-gift--small { left:calc(50% - 93px); width:42px; height:34px; background:#d56851; transform:rotate(-5deg); }
+.ct-gift--main { left:calc(50% - 44px); width:59px; height:48px; z-index:1; background:#246747; }
+.ct-gift--tall { left:calc(50% + 22px); width:47px; height:59px; background:#d6a943; transform:rotate(4deg); }
+.ct-gift--tall::after { background:#fff0bd; }
+@media(max-width:600px) { .ct-decor-strip { height:130px; margin-top:12px; }.ct-countdown { top:10px;left:50%;transform:translateX(-50%);justify-items:center;width:max-content; }.ct-countdown-title { font-size:11px; }.ct-countdown-units>span { min-width:42px;padding:4px; }.ct-countdown-units b { font-size:16px; }.ct-gift--small { left:calc(50% - 78px);bottom:5px; }.ct-gift--main { left:calc(50% - 34px);bottom:5px; }.ct-gift--tall { left:calc(50% + 32px);bottom:5px; }.ct-spark:nth-child(1) { left:8%; }.ct-spark:nth-child(3) { right:12%; } }
+@media(prefers-reduced-motion:reduce) { .ct-bulb,.ct-flake,.ct-spark { animation:none; } }
