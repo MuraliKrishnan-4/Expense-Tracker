@@ -28,6 +28,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     const user = session.user;
 
     // =========================================================
+    // DARK MODE TOGGLE
+    // =========================================================
+    const themeToggle = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("expenseTrackerTheme");
+    if (savedTheme === "dark") document.body.classList.add("dark-mode");
+    if (themeToggle) {
+        themeToggle.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙";
+        themeToggle.addEventListener("click", () => {
+            const dark = document.body.classList.toggle("dark-mode");
+            themeToggle.textContent = dark ? "☀️" : "🌙";
+            localStorage.setItem("expenseTrackerTheme", dark ? "dark" : "light");
+        });
+    }
+
+
+    // =========================================================
     // PROFILE
     // =========================================================
 
@@ -3103,6 +3119,218 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
+
+    // =========================================================
+    // BORROWED MONEY (separate from dashboard transactions)
+    // Requires public.borrowings and public.borrow_repayments tables.
+    // =========================================================
+    const borrowingForm = document.getElementById("borrowingForm");
+    const borrowingMessage = document.getElementById("borrowingMessage");
+    const borrowingHistoryBody = document.getElementById("borrowingHistoryBody");
+    const repaymentHistoryBody = document.getElementById("repaymentHistoryBody");
+    const borrowedMoneyToggle = document.getElementById("borrowedMoneyToggle");
+    const borrowedMoneyContent = document.getElementById("borrowedMoneyContent");
+    const borrowedMoneyChevron = document.getElementById("borrowedMoneyChevron");
+    let borrowingsCache = [];
+    let repaymentsCache = [];
+
+    function showBorrowingMessage(message, type = "success") {
+        if (!borrowingMessage) return;
+        borrowingMessage.textContent = message;
+        borrowingMessage.className = `message ${type}`;
+    }
+
+    function getBorrowingTotals(borrowingId) {
+        return repaymentsCache
+            .filter(item => item.borrowing_id === borrowingId)
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    }
+
+    function renderBorrowedMoney() {
+        const totalBorrowed = borrowingsCache.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const totalRepaid = repaymentsCache.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const totalOutstanding = Math.max(0, totalBorrowed - totalRepaid);
+        document.getElementById("totalBorrowed").textContent = currency(totalBorrowed);
+        document.getElementById("totalRepaid").textContent = currency(totalRepaid);
+        document.getElementById("totalOutstanding").textContent = currency(totalOutstanding);
+
+        if (!borrowingsCache.length) {
+            borrowingHistoryBody.innerHTML = '<tr><td colspan="7" class="empty">No borrowing records yet.</td></tr>';
+        } else {
+            borrowingHistoryBody.innerHTML = borrowingsCache.map(item => {
+                const repaid = getBorrowingTotals(item.id);
+                const remaining = Math.max(0, Number(item.amount) - repaid);
+                return `<tr>
+                    <td>${escapeHtml(item.person_name)}</td>
+                    <td>${currency(item.amount)}</td>
+                    <td>${currency(repaid)}</td>
+                    <td><strong>${currency(remaining)}</strong></td>
+                    <td>${escapeHtml(formatDate(item.borrowed_date))}</td>
+                    <td>${escapeHtml(item.purpose || "-")}</td>
+                    <td><div class="borrowed-actions">${remaining > 0.009 ? `<button class="edit-btn repay-borrowing-btn" type="button" data-id="${escapeHtml(item.id)}">Repay</button>` : '<span class="badge income">Paid</span>'}<button class="delete-btn delete-borrowing-btn" type="button" data-id="${escapeHtml(item.id)}">Delete</button></div></td>
+                </tr>`;
+            }).join("");
+        }
+
+        if (!repaymentsCache.length) {
+            repaymentHistoryBody.innerHTML = '<tr><td colspan="5" class="empty">No repayments yet.</td></tr>'; 
+        } else {
+            repaymentHistoryBody.innerHTML = repaymentsCache.map(item => {
+                const borrowing = borrowingsCache.find(b => b.id === item.borrowing_id);
+                return `<tr><td>${escapeHtml(borrowing?.person_name || "Unknown")}</td><td>${currency(item.amount)}</td><td>${escapeHtml(formatDate(item.repayment_date))}</td><td>${escapeHtml(item.notes || "-")}</td><td><button class="delete-btn delete-repayment-btn" type="button" data-id="${escapeHtml(item.id)}">Delete</button></td></tr>`;
+            }).join("");
+        }
+    }
+
+    async function loadBorrowedMoney() {
+        if (!borrowingForm) return;
+        const { data: borrowingRows, error: borrowingError } = await supabase
+            .from("borrowings").select("*").eq("user_id", user.id)
+            .order("borrowed_date", { ascending: false }).order("created_at", { ascending: false });
+        if (borrowingError) {
+            console.error("Error loading borrowings:", borrowingError);
+            showBorrowingMessage("Could not load borrowing records: " + borrowingError.message, "error");
+            return;
+        }
+        const { data: repaymentRows, error: repaymentError } = await supabase
+            .from("borrow_repayments").select("*").eq("user_id", user.id)
+            .order("repayment_date", { ascending: false }).order("created_at", { ascending: false });
+        if (repaymentError) {
+            console.error("Error loading repayments:", repaymentError);
+            showBorrowingMessage("Could not load repayment records: " + repaymentError.message, "error");
+            return;
+        }
+        borrowingsCache = borrowingRows || [];
+        repaymentsCache = repaymentRows || [];
+        renderBorrowedMoney();
+    }
+
+    if (borrowedMoneyToggle && borrowedMoneyContent) {
+        borrowedMoneyToggle.addEventListener("click", () => {
+            const expanded = borrowedMoneyToggle.getAttribute("aria-expanded") === "true";
+            borrowedMoneyToggle.setAttribute("aria-expanded", String(!expanded));
+            borrowedMoneyContent.hidden = expanded;
+            if (borrowedMoneyChevron) borrowedMoneyChevron.textContent = expanded ? "＋" : "−";
+        });
+    }
+
+    if (borrowingForm) {
+        const borrowDateInput = document.getElementById("borrowDate");
+        if (borrowDateInput) borrowDateInput.value = today();
+        borrowingForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            const personName = document.getElementById("borrowPerson").value.trim();
+            const amount = Number(document.getElementById("borrowAmount").value);
+            const borrowedDate = document.getElementById("borrowDate").value;
+            const purpose = document.getElementById("borrowPurpose").value.trim();
+            if (!personName || !Number.isFinite(amount) || amount <= 0 || !borrowedDate) {
+                showBorrowingMessage("Enter a person, valid amount and borrowed date.", "error");
+                return;
+            }
+            const button = document.getElementById("addBorrowingBtn");
+            button.disabled = true;
+            button.textContent = "Saving...";
+            const { error } = await supabase.from("borrowings").insert({
+                user_id: user.id, person_name: personName, amount,
+                borrowed_date: borrowedDate, purpose: purpose || null
+            });
+            button.disabled = false;
+            button.textContent = "Add Borrowing";
+            if (error) {
+                console.error("Error adding borrowing:", error);
+                showBorrowingMessage("Could not save borrowing: " + error.message, "error");
+                return;
+            }
+            borrowingForm.reset();
+            if (borrowDateInput) borrowDateInput.value = today();
+            showBorrowingMessage("Borrowing added successfully.");
+            await loadBorrowedMoney();
+        });
+    }
+
+    if (borrowingHistoryBody) {
+        borrowingHistoryBody.addEventListener("click", async event => {
+            const deleteButton = event.target.closest(".delete-borrowing-btn");
+            if (deleteButton) {
+                const borrowing = borrowingsCache.find(item => String(item.id) === deleteButton.dataset.id);
+                if (!borrowing) return;
+                if (!confirm(`Delete the borrowing record for ${borrowing.person_name} and all its repayment records?`)) return;
+                deleteButton.disabled = true;
+                const { error: repaymentDeleteError } = await supabase.from("borrow_repayments").delete().eq("borrowing_id", borrowing.id).eq("user_id", user.id);
+                if (repaymentDeleteError) {
+                    deleteButton.disabled = false;
+                    alert("Could not delete repayment records: " + repaymentDeleteError.message);
+                    return;
+                }
+                const { error } = await supabase.from("borrowings").delete().eq("id", borrowing.id).eq("user_id", user.id);
+                if (error) {
+                    deleteButton.disabled = false;
+                    alert("Could not delete borrowing: " + error.message);
+                    return;
+                }
+                showBorrowingMessage("Borrowing and its repayment records deleted.");
+                await loadBorrowedMoney();
+                return;
+            }
+            const button = event.target.closest(".repay-borrowing-btn");
+            if (!button) return;
+            const borrowing = borrowingsCache.find(item => String(item.id) === button.dataset.id);
+            if (!borrowing) return;
+            const alreadyRepaid = getBorrowingTotals(borrowing.id);
+            const remaining = Math.max(0, Number(borrowing.amount) - alreadyRepaid);
+            const amountText = prompt(`Remaining amount for ${borrowing.person_name}: ${currency(remaining)}\nEnter repayment amount:`);
+            if (amountText === null) return;
+            const amount = Number(amountText);
+            if (!Number.isFinite(amount) || amount <= 0) {
+                alert("Enter a valid repayment amount greater than zero.");
+                return;
+            }
+            if (amount > remaining + 0.000001) {
+                alert(`Repayment cannot exceed the remaining amount of ${currency(remaining)}.`);
+                return;
+            }
+            const repaymentDate = prompt("Repayment date (YYYY-MM-DD):", today());
+            if (repaymentDate === null) return;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(repaymentDate) || Number.isNaN(Date.parse(repaymentDate))) {
+                alert("Enter the date in YYYY-MM-DD format.");
+                return;
+            }
+            const notes = prompt("Notes (optional):", "") ?? "";
+            button.disabled = true;
+            const { error } = await supabase.from("borrow_repayments").insert({
+                borrowing_id: borrowing.id, user_id: user.id,
+                amount, repayment_date: repaymentDate, notes: notes.trim() || null
+            });
+            button.disabled = false;
+            if (error) {
+                console.error("Error saving repayment:", error);
+                alert("Could not save repayment: " + error.message);
+                return;
+            }
+            showBorrowingMessage("Repayment saved successfully.");
+            await loadBorrowedMoney();
+        });
+    }
+
+    if (repaymentHistoryBody) {
+        repaymentHistoryBody.addEventListener("click", async event => {
+            const button = event.target.closest(".delete-repayment-btn");
+            if (!button) return;
+            const repayment = repaymentsCache.find(item => String(item.id) === button.dataset.id);
+            if (!repayment) return;
+            if (!confirm(`Delete this repayment of ${currency(repayment.amount)}? The outstanding borrowed amount will increase.`)) return;
+            button.disabled = true;
+            const { error } = await supabase.from("borrow_repayments").delete().eq("id", repayment.id).eq("user_id", user.id);
+            if (error) {
+                button.disabled = false;
+                alert("Could not delete repayment: " + error.message);
+                return;
+            }
+            showBorrowingMessage("Repayment deleted. Outstanding amount recalculated.");
+            await loadBorrowedMoney();
+        });
+    }
+
     // =========================================================
     // INITIALIZE
     // =========================================================
@@ -3110,6 +3338,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     createMonthSelector();
 
     await loadTransactions();
+    await loadBorrowedMoney();
 
     // =========================================================
     // AUTH STATE
